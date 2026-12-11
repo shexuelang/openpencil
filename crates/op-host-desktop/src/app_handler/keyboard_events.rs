@@ -11,7 +11,7 @@ use winit::keyboard::Key;
 
 impl DesktopApp {
     pub(super) fn on_ime_preedit(&mut self, text: &str, cursor: Option<(usize, usize)>) {
-        if self.host.eyedropper_active() {
+        if self.host.editor_state().eyedropper_active() {
             return;
         }
         let changed = self.host.apply_ime_preedit(text, cursor);
@@ -22,7 +22,7 @@ impl DesktopApp {
     }
 
     pub(super) fn on_ime_commit(&mut self, text: &str) {
-        if self.host.eyedropper_active() {
+        if self.host.editor_state().eyedropper_active() {
             return;
         }
         let transaction = self.collab_runtime.begin_local_edit(&mut self.host);
@@ -72,7 +72,7 @@ impl DesktopApp {
     }
 
     pub(super) fn on_key_pressed(&mut self, logical_key: &Key, text: Option<&str>) {
-        if self.host.eyedropper_active() {
+        if self.host.editor_state().eyedropper_active() {
             if matches!(logical_key, Key::Named(winit::keyboard::NamedKey::Escape))
                 && self.host.apply_escape()
             {
