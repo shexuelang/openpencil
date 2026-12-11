@@ -21,8 +21,7 @@
 //! "changed" — see its doc comment for why a no-op merge must still
 //! return `true`.
 //!
-//! The `apply` match is the spine; enum parsers, page resolution, and app-state
-//! merging live in sibling modules to keep this file under the 800-line cap.
+//! The `apply` match is the spine; enum parsers, page resolution, and app-state merging live in sibling modules to keep this file under the 800-line cap.
 //!
 use crate::align::AlignAction;
 use crate::command::{EditorCommand, VariableScalarPayload};
@@ -560,6 +559,7 @@ impl EditorState {
                 } else {
                     let anchor = resolved.last().cloned().unwrap();
                     if self.selection.anchor != anchor || self.selection.set != resolved {
+                        self.cancel_eyedropper();
                         self.editor_ui.image_panel.close_popovers();
                     }
                     self.selection.anchor = anchor;

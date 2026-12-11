@@ -661,6 +661,15 @@ pub fn lookup(key: &str) -> Option<&'static str> {
         "motion.keyframe.addProperty" => "+ Tambah properti",
         "settings.system.agentSwarm" => "Kawanan kursor",
         "settings.system.agentSwarmDesc" => "Kursor agen dan placeholder kerangka saat desain dibuat.",
+        "eyedropper.canvas" => "Ambil warna kanvas",
+        "eyedropper.screen" => "Ambil warna layar",
+        "eyedropper.unavailable" => "Ambil warna layar tidak tersedia",
+        "eyedropper.unsupportedTarget" => "Target warna ini tidak dapat diedit",
+        "eyedropper.readbackFailed" => "Gagal membaca kanvas yang dirender",
+        "eyedropper.imageTooLarge" => "Kanvas terlalu besar untuk diambil warnanya",
+        "eyedropper.staleTarget" => "Target berubah; mulai ambil warna lagi",
+        "eyedropper.hint" => "Klik untuk ambil warna · Esc untuk batal",
+        "eyedropper.variableHint" => "Mengedit variabel memengaruhi semua referensi",
         _ => return None,
     })
 }

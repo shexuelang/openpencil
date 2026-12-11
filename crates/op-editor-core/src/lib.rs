@@ -53,6 +53,7 @@ mod collab_ui_debug;
 pub mod collab_ui_state;
 pub mod collab_wire;
 pub mod color_picker;
+pub mod color_picker_collab_gate;
 pub mod color_picker_edit;
 mod color_picker_snapshot;
 pub mod command;
@@ -82,6 +83,8 @@ pub mod document_install;
 pub mod drag_mutators;
 pub mod edit_transaction;
 pub mod editor_toast;
+pub mod eyedropper;
+pub mod eyedropper_pixels;
 pub mod quality_report;
 pub mod size_class;
 // Runtime-fetched product assets for the browser bundle (native embeds them).

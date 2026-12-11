@@ -215,6 +215,10 @@ impl DesktopRenderer {
         viewport_width: f32,
         viewport_height: f32,
     ) -> bool {
+        let dpi = self.surface.dpi();
+        host.prepare_eyedropper_capture(viewport_width, viewport_height, dpi, |rect, paint| {
+            self.surface.capture_canvas_pixels(rect, paint)
+        });
         let mut paint_cb = |backend: &mut dyn op_editor_ui::RenderBackend| {
             host.paint(backend, viewport_width, viewport_height);
         };

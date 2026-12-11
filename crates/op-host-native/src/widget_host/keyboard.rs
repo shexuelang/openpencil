@@ -9,7 +9,7 @@
 use super::WidgetHostNative;
 use op_editor_core::host_keyboard_transitions as shared;
 use op_editor_ui::widgets::host_dispatch_bridge::ImagePanelHostExt;
-use op_editor_ui::widgets::host_surface_bridge::EditorHostSurfaceExt;
+use op_editor_ui::widgets::host_surface_bridge::{EditorHostSurface, EditorHostSurfaceExt};
 
 impl WidgetHostNative {
     /// Typed-char router: settings → rename → text-edit → variable
@@ -94,7 +94,7 @@ impl WidgetHostNative {
         }
         // Color-picker hex field owns the keyboard while focused.
         if self.editor_state.color_picker_hex_focused() {
-            if !self.collab_allows_color_picker_mutation() {
+            if !self.host_collab_allows_color_picker_mutation() {
                 return true;
             }
             if c.is_control() {
@@ -106,7 +106,7 @@ impl WidgetHostNative {
         }
         // Color-picker R/G/B numeric field owns the keyboard while focused.
         if self.editor_state.color_picker_rgb_focused() {
-            if !self.collab_allows_color_picker_mutation() {
+            if !self.host_collab_allows_color_picker_mutation() {
                 return true;
             }
             if c.is_control() {

@@ -37,6 +37,7 @@ fn dispatch_touch_actions(
     actions: &[TouchAction],
     shift: bool,
     alt: bool,
+    deep_select: bool,
     now_ms: u64,
     now_unix: u64,
 ) -> bool {
@@ -45,6 +46,7 @@ fn dispatch_touch_actions(
     }
     inner.host.set_modifier_shift(shift);
     inner.host.set_modifier_alt(alt);
+    inner.host.set_modifier_deep_select(deep_select);
     inner.host.set_clocks(now_ms, now_unix);
     let (w, h) = inner.backend.logical_size();
     let mut repaint = false;
@@ -163,7 +165,15 @@ fn arm_long_press_timeout(
             return;
         }
         if let Ok(mut b) = inner.try_borrow_mut() {
-            if dispatch_touch_actions(&mut b, &actions, false, false, now_ms, now_unix_secs()) {
+            if dispatch_touch_actions(
+                &mut b,
+                &actions,
+                false,
+                false,
+                false,
+                now_ms,
+                now_unix_secs(),
+            ) {
                 crate::repaint_coalescer::request();
             }
         }
@@ -197,6 +207,12 @@ pub(super) fn register_pointer_and_viewport_listeners(
     listeners: &mut Vec<Listener>,
 ) -> Result<(), JsValue> {
     apply_canvas_touch_lock(canvas);
+    let navigator = window.navigator();
+    let is_apple =
+        crate::event::pointer::platform_is_apple(&navigator.platform().unwrap_or_default())
+            || crate::event::pointer::platform_is_apple(
+                &navigator.user_agent().unwrap_or_default(),
+            );
 
     let tracker = Rc::new(RefCell::new(PointerGestureTracker::new()));
 
@@ -234,6 +250,11 @@ pub(super) fn register_pointer_and_viewport_listeners(
                         &actions,
                         evt.shift_key(),
                         evt.alt_key(),
+                        crate::event::pointer::deep_select_modifier(
+                            is_apple,
+                            evt.meta_key(),
+                            evt.ctrl_key(),
+                        ),
                         now_ms,
                         now_unix,
                     ) {
@@ -274,6 +295,11 @@ pub(super) fn register_pointer_and_viewport_listeners(
                         &actions,
                         evt.shift_key(),
                         evt.alt_key(),
+                        crate::event::pointer::deep_select_modifier(
+                            is_apple,
+                            evt.meta_key(),
+                            evt.ctrl_key(),
+                        ),
                         now_ms,
                         now_unix,
                     ) {
@@ -315,6 +341,11 @@ pub(super) fn register_pointer_and_viewport_listeners(
                     &actions,
                     evt.shift_key(),
                     evt.alt_key(),
+                    crate::event::pointer::deep_select_modifier(
+                        is_apple,
+                        evt.meta_key(),
+                        evt.ctrl_key(),
+                    ),
                     now_ms,
                     now_unix,
                 ) {
@@ -350,6 +381,7 @@ pub(super) fn register_pointer_and_viewport_listeners(
                         &actions,
                         false,
                         false,
+                        false,
                         now_ms,
                         now_unix_secs(),
                     ) {
@@ -383,6 +415,7 @@ pub(super) fn register_pointer_and_viewport_listeners(
                         &actions,
                         false,
                         false,
+                        false,
                         now_ms_perf(),
                         now_unix_secs(),
                     ) {
@@ -407,6 +440,7 @@ pub(super) fn register_pointer_and_viewport_listeners(
                     if dispatch_touch_actions(
                         &mut b,
                         &actions,
+                        false,
                         false,
                         false,
                         now_ms_perf(),

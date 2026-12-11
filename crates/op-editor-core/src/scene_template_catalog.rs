@@ -560,7 +560,7 @@ pub(crate) fn parse_scene_template_catalogue(
                 return Err(SceneTemplateCatalogError::new(
                     line_number,
                     format!("unknown field `{unknown}`"),
-                ))
+                ));
             }
         }
     }

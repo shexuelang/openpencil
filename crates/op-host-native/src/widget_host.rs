@@ -16,7 +16,9 @@
 use op_editor_core::PreviewDeviceKind;
 use op_editor_ui::widgets::host_canvas_geometry as canvas_geometry;
 use op_editor_ui::widgets::host_frame_bookkeeping as bookkeeping;
-use op_editor_ui::widgets::{drag_flow::CanvasDropIndex, SelectionHandle};
+use op_editor_ui::widgets::{
+    drag_flow::CanvasDropIndex, host_surface_bridge::Sampling, SelectionHandle,
+};
 use op_editor_ui::{Rect, Theme};
 
 mod a11y;
@@ -48,6 +50,8 @@ mod blur_inputs;
 #[cfg(test)]
 mod blur_inputs_tests;
 mod boolean_op;
+#[cfg(test)]
+mod canvas_deep_select_tests;
 #[cfg(test)]
 mod canvas_drag_transition_tests;
 mod canvas_pan_cache;
@@ -520,6 +524,10 @@ pub struct WidgetHostNative {
     /// Whether Alt/Option is currently held. Node dragging uses this
     /// to duplicate the current selection before moving it.
     pub(in crate::widget_host) alt_held: bool,
+    /// Cmd on Apple platforms or Ctrl elsewhere selects the deepest canvas hit.
+    pub(in crate::widget_host) deep_select_held: bool,
+    /// Shared sampler state; GPU capture is supplied by the renderer.
+    pub(in crate::widget_host) eyedropper: Sampling,
     /// Last viewport size seen by paint/press. Used by handlers
     /// that don't receive viewport dims (e.g. apply_cursor_move
     /// driving the color-picker drag).

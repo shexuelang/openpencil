@@ -8,7 +8,7 @@
 //! `apply_release` is the viewport-less variant that drops those.
 
 use super::{DragState, WidgetHostNative};
-use op_editor_ui::widgets::host_surface_bridge::EditorHostSurfaceExt;
+use op_editor_ui::widgets::host_surface_bridge::{EditorHostSurface, EditorHostSurfaceExt};
 use op_editor_ui::widgets::host_surface_bridge::ImageCropHostExt;
 use op_editor_ui::widgets::host_surface_bridge::SlideshowHostExt;
 use op_editor_ui::Point2D;
@@ -38,6 +38,11 @@ impl WidgetHostNative {
     }
 
     fn apply_release_with_viewport_inner(&mut self, viewport_w: f32, viewport_h: f32) -> bool {
+        let was_eyedropper_active = self.editor_state.eyedropper_active();
+        let allowed = was_eyedropper_active && self.host_collab_allows_color_picker_mutation();
+        if self.eyedropper_pointer_release(was_eyedropper_active, allowed) {
+            return true;
+        }
         if let Some(consumed) = self.try_release_kit_primary() {
             return consumed;
         }
@@ -205,6 +210,9 @@ impl WidgetHostNative {
     /// the tool branch; the shared cursor-move / release paths drive
     /// and end it like any pan drag.
     pub fn apply_pan_press(&mut self, x: f32, y: f32) -> bool {
+        if self.editor_state.eyedropper_active() {
+            return self.eyedropper_cancel_press();
+        }
         self.cancel_native_touch_gestures();
         if self.over_topmost_panel(x, y, self.last_viewport_w, self.last_viewport_h) {
             return true;

@@ -548,6 +548,7 @@ pub trait HostResidualExt:
             self.host_layout_scene(),
             canvas_rect,
             Point2D::new(x, y),
+            self.host_deep_select_held(),
         )
     }
 

@@ -7,6 +7,13 @@
 //! Source: https://github.com/lucide-icons/lucide/tree/main/icons
 //! License: ISC.
 
+// Lucide `pipette.svg` — sample a rendered colour.
+pub(crate) const PIPETTE: &[&str] = &[
+    "m2 22 1-1h3l9-9M3 21v-3l9-9",
+    "m9 6 9 9",
+    "m16 5 2-2a2.12 2.12 0 0 1 3 3l-2 2",
+];
+
 // Lucide `mail.svg` — envelope outline with flap chevron.
 pub(crate) const MAIL: &[&str] = &[
     "M22 7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2",

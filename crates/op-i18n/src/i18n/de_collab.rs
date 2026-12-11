@@ -661,6 +661,15 @@ pub fn lookup(key: &str) -> Option<&'static str> {
         "motion.keyframe.addProperty" => "+ Eigenschaft hinzufügen",
         "settings.system.agentSwarm" => "Zeiger-Schwarm",
         "settings.system.agentSwarmDesc" => "Agenten-Zeiger und Skelett-Platzhalter während der Designgenerierung.",
+        "eyedropper.canvas" => "Farbe von Leinwand",
+        "eyedropper.screen" => "Farbe vom Bildschirm",
+        "eyedropper.unavailable" => "Bildschirm-Farbaufnahme nicht verfügbar",
+        "eyedropper.unsupportedTarget" => "Dieses Farbziel ist nicht bearbeitbar",
+        "eyedropper.readbackFailed" => "Gerenderte Leinwand nicht lesbar",
+        "eyedropper.imageTooLarge" => "Leinwand zu groß zur Farbaufnahme",
+        "eyedropper.staleTarget" => "Ziel geändert; Farbaufnahme neu starten",
+        "eyedropper.hint" => "Klick nimmt Farbe auf · Esc bricht ab",
+        "eyedropper.variableHint" => "Variablenänderung betrifft alle Verweise",
         _ => return None,
     })
 }

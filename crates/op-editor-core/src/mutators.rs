@@ -213,6 +213,7 @@ impl EditorState {
             SelectionState::empty()
         };
         if self.selection != next {
+            self.cancel_eyedropper();
             self.editor_ui.image_panel.close_popovers();
             self.editor_ui.image_crop_editing = None;
             self.selection = next;
@@ -222,6 +223,7 @@ impl EditorState {
     /// Shift-click semantics: toggle `id` in / out of the set,
     /// keeping the anchor invariant (anchor == last entry).
     pub fn toggle_selection(&mut self, id: NodeId) {
+        self.cancel_eyedropper();
         if !id.is_real() {
             return;
         }
@@ -238,6 +240,7 @@ impl EditorState {
 
     /// Clear both anchor + set. Idempotent.
     pub fn clear_selection(&mut self) {
+        self.cancel_eyedropper();
         if !self.selection.is_empty() {
             self.editor_ui.image_panel.close_popovers();
         }
@@ -254,6 +257,7 @@ impl EditorState {
     /// Select every top-level node on the active page. Anchor is the
     /// last node. False when the page has no children.
     pub fn select_all_top_level(&mut self) -> bool {
+        self.cancel_eyedropper();
         let ids: Vec<NodeId> = self
             .active_children()
             .iter()
@@ -277,6 +281,7 @@ impl EditorState {
     /// `visible == None` is treated as visible, so the first toggle
     /// hides it.
     pub fn toggle_node_hidden(&mut self, id: &NodeId) -> bool {
+        self.cancel_eyedropper();
         let Some(node) = find_node_mut(self.active_children_mut(), id) else {
             return false;
         };
@@ -288,6 +293,7 @@ impl EditorState {
 
     /// Toggle the `locked` flag on the node. True on success.
     pub fn toggle_node_locked(&mut self, id: &NodeId) -> bool {
+        self.cancel_eyedropper();
         let Some(node) = find_node_mut(self.active_children_mut(), id) else {
             return false;
         };

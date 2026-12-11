@@ -5,7 +5,9 @@
 //! input surface fails closed and explains why it was rejected.
 
 use super::WidgetHostNative;
+use op_editor_ui::widgets::host_surface_bridge::EditorHostSurface;
 use op_editor_core::{
+
     CollabDocumentMutation, CollabEditSource, CollabGateAction, CollabGateReason, CollabNoticeKind,
     CollabRejectUiCode, IdAllocError,
 };
@@ -57,31 +59,6 @@ impl WidgetHostNative {
         self.collab_allows_action_from(CollabGateAction::Document(mutation), source)
     }
 
-    pub(in crate::widget_host) fn collab_allows_color_picker_mutation(&mut self) -> bool {
-        use op_editor_core::{
-            ui_draft::ColorTarget, CollabNodeField as Field,
-            CollabUnsupportedFeature as Unsupported,
-        };
-        let Some(picker) = self.editor_state.ui.color_picker.as_ref() else {
-            return true;
-        };
-        let mutation = if picker.variable.is_some() {
-            CollabDocumentMutation::Unsupported(Unsupported::VariablesThemes)
-        } else {
-            match picker.target {
-                ColorTarget::Fill => CollabDocumentMutation::NodeProperty(Field::Fill),
-                ColorTarget::Stroke => CollabDocumentMutation::NodeProperty(Field::Stroke),
-                ColorTarget::GradientStop(_) => {
-                    CollabDocumentMutation::Unsupported(Unsupported::UnsupportedNodeProperty)
-                }
-                ColorTarget::EffectColor(_) => {
-                    CollabDocumentMutation::Unsupported(Unsupported::Effects)
-                }
-            }
-        };
-        self.collab_allows_document_mutation(mutation)
-    }
-
     /// Blur live colour drafts without letting a role/phase change turn the
     /// final blur into an otherwise-ungated document write.
     pub(in crate::widget_host) fn collab_blur_color_picker_inputs(&mut self) {
@@ -90,7 +67,7 @@ impl WidgetHostNative {
         if !has_focus {
             return;
         }
-        if self.collab_allows_color_picker_mutation() {
+        if self.host_collab_allows_color_picker_mutation() {
             self.editor_state.color_picker_blur_hex();
             self.editor_state.color_picker_blur_rgb();
             return;

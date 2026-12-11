@@ -102,6 +102,8 @@ pub enum Icon {
     Copy,
     /// Pencil — rename / edit affordance.
     Pencil,
+    /// Pipette — sample a rendered colour.
+    Pipette,
     /// Pen — settings Agents tab glyph.
     Pen,
     /// ArrowUp — move up.
@@ -330,6 +332,7 @@ impl Icon {
             Icon::Trash => TRASH,
             Icon::Copy => COPY,
             Icon::Pencil => PENCIL,
+            Icon::Pipette => PIPETTE,
             Icon::Pen => PEN,
             Icon::ArrowUp => ARROW_UP,
             Icon::ArrowDown => ARROW_DOWN,

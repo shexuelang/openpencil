@@ -677,6 +677,15 @@ pub fn lookup(key: &str) -> Option<&'static str> {
         "motion.keyframe.addProperty" => "+ 속성 추가",
         "settings.system.agentSwarm" => "커서 스웜",
         "settings.system.agentSwarmDesc" => "디자인 생성 중 에이전트 커서와 스켈레톤 자리표시자를 표시합니다.",
+        "eyedropper.canvas" => "캔버스 색상 추출",
+        "eyedropper.screen" => "화면 색상 추출",
+        "eyedropper.unavailable" => "화면 색상 추출 불가",
+        "eyedropper.unsupportedTarget" => "이 색상 대상은 편집할 수 없습니다",
+        "eyedropper.readbackFailed" => "렌더링된 캔버스를 읽을 수 없습니다",
+        "eyedropper.imageTooLarge" => "캔버스가 너무 커서 추출할 수 없습니다",
+        "eyedropper.staleTarget" => "대상이 바뀌었습니다. 다시 추출하세요",
+        "eyedropper.hint" => "클릭하여 추출 · Esc로 취소",
+        "eyedropper.variableHint" => "변수 편집은 모든 참조에 적용됩니다",
         _ => return None,
     })
 }

@@ -14,6 +14,10 @@ impl WidgetHostNative {
     /// Escape — priority cascade: rename → property → pickers →
     /// chat → selection. One layer per press.
     pub fn apply_escape(&mut self) -> bool {
+        if self.eyedropper.cancel(&mut self.editor_state) {
+            self.mark_dirty();
+            return true;
+        }
         if self.editor_state.editor_ui.escape_missing_fonts() {
             self.mark_dirty();
             return true;

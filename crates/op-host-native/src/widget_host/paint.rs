@@ -6,8 +6,8 @@ use super::helpers::{GIT_PANEL_CARET_H, GIT_PANEL_CARET_HALF};
 use super::WidgetHostNative;
 use op_editor_ui::widgets::editor_state_ext::theme_for;
 use op_editor_ui::widgets::host_canvas_geometry as canvas_geometry;
-use op_editor_ui::widgets::host_surface_bridge::EditorHostSurfaceExt;
 use op_editor_ui::widgets::host_surface_bridge::SlideshowHostExt;
+use op_editor_ui::widgets::host_surface_bridge::{EditorHostSurface, EditorHostSurfaceExt};
 use op_editor_ui::widgets::{
     motion_timeline, variables_panel::VariablesPanel, AIChatPlaceholder, AlignToolbar, GitPanel,
     HomeSurface, LayoutCx, PaintCx, PropertyPanel, ShapePicker, StatusBar, Toolbar, TopBar, Widget,
@@ -16,6 +16,46 @@ use op_editor_ui::widgets::{
 use op_editor_ui::{Point2D, Rect, RenderBackend};
 
 impl WidgetHostNative {
+    /// Prepare the clean native GPU readback before the visible frame is recorded.
+    /// The callback keeps GPU ownership in the renderer while widget composition
+    /// and the sampling transaction stay behind the host boundary.
+    pub(crate) fn prepare_eyedropper_capture(
+        &mut self,
+        viewport_width: f32,
+        viewport_height: f32,
+        dpi: f32,
+        capture: impl FnOnce(
+            Rect,
+            &mut dyn FnMut(&mut dyn RenderBackend),
+        ) -> Result<
+            op_editor_core::eyedropper_pixels::CanvasPixels,
+            op_editor_core::eyedropper::SampleError,
+        >,
+    ) {
+        self.publish_viewport_geometry(viewport_width, viewport_height);
+        let rect =
+            canvas_geometry::canvas_rect(&self.editor_state, viewport_width, viewport_height);
+        let now_ms = self.now_ms();
+        self.editor_state.tick_motion_timeline(now_ms);
+        self.refresh_layout_scene();
+        let Some(request) = self.host_prepare_eyedropper_capture(rect, dpi) else {
+            return;
+        };
+        let _shader_frame = op_editor_ui::shader_clock::begin_frame(now_ms);
+        let state = &self.editor_state;
+        let scene = &self.layout_scene;
+        let result = capture(rect, &mut |backend| {
+            op_editor_ui::widgets::eyedropper_canvas::paint_clean(
+                state,
+                scene,
+                &mut PaintCx { backend },
+                rect,
+            );
+        });
+        self.eyedropper
+            .finish_capture(&mut self.editor_state, request, result);
+    }
+
     /// Paint the editor-UI composition onto any [`RenderBackend`]
     /// (`jian_widgets::Painter`), backed by `jian_render::PainterSceneAdapter`.
     pub fn paint(
@@ -128,6 +168,15 @@ impl WidgetHostNative {
         // paint pass. Every widget builder below reads `editor_state`
         // directly; the canvas reads `self.layout_scene`.
         self.refresh_layout_scene();
+        if self.eyedropper.paint(
+            &self.editor_state,
+            &self.layout_scene,
+            frame,
+            viewport_width,
+            viewport_height,
+        ) {
+            return;
+        }
         // Presenting a deck hides the EDITING chrome — rails, tool column,
         // chat, status bar. It is paint-side policy only: no panel state is
         // touched, so leaving the presentation restores exactly the layout
@@ -144,6 +193,15 @@ impl WidgetHostNative {
         let workspace_visible = self.workspace_visible() && !presenting;
         if workspace_visible {
             self.paint_workspace_chrome(frame, viewport_width, viewport_height);
+        }
+        if self.eyedropper.paint(
+            &self.editor_state,
+            &self.layout_scene,
+            frame,
+            viewport_width,
+            viewport_height,
+        ) {
+            return;
         }
         if self.device_mode_active() && self.preview_device_frame.is_none() {
             // Paint owns authoritative viewport dimensions; enter-time
@@ -566,6 +624,15 @@ impl WidgetHostNative {
             let picker_rect = picker.rect(viewport_width, viewport_height);
             let mut cx = PaintCx { backend: frame };
             picker.paint(&mut cx, picker_rect);
+        }
+        {
+            let mut cx = PaintCx { backend: frame };
+            op_editor_ui::widgets::eyedropper_menu::paint(
+                &self.editor_state,
+                &mut cx,
+                viewport_width,
+                viewport_height,
+            );
         }
 
         if let Some(state) = self.editor_state.editor_ui.layer_context_menu.clone() {

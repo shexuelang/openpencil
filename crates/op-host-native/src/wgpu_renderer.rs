@@ -17,6 +17,8 @@ use raw_window_handle::{RawDisplayHandle, RawWindowHandle};
 
 use crate::renderer_seam::DesktopSurfaceError;
 
+mod canvas_capture;
+
 /// Convert a logical size and DPI factor into clamped physical pixel dimensions.
 fn scaled_physical_dimensions(logical_w: u32, logical_h: u32, dpi: f32) -> (u32, u32) {
     let scale = if dpi.is_finite() && dpi > 0.0 {
@@ -49,6 +51,7 @@ pub struct WgpuDesktopSurface {
     ctx: GpuContext,
     slot: SurfaceSlot,
     renderer: GpuRenderer,
+    canvas_capture_target: Option<OffscreenTarget>,
     text_engine: Arc<JianTextEngine>,
     a11y_bridge: DesktopBridge,
     raw_window_handle: Option<RawWindowHandle>,
@@ -116,6 +119,7 @@ impl WgpuDesktopSurface {
             ctx,
             slot,
             renderer,
+            canvas_capture_target: None,
             text_engine,
             a11y_bridge: DesktopBridge::new(),
             raw_window_handle: Some(raw_window_handle),
@@ -256,6 +260,7 @@ impl WgpuDesktopSurface {
         self.slot.detach_surface();
         let new_epoch = self.ctx.recover()?;
         self.renderer.sync_epoch(&self.ctx);
+        self.canvas_capture_target = None;
         if let (Some(win), Some(disp)) = (self.raw_window_handle, self.raw_display_handle) {
             // Safety: handles are cleared in `teardown` before the window drops.
             unsafe {
@@ -276,6 +281,29 @@ impl WgpuDesktopSurface {
             "wgpu desktop device recovered"
         );
         Ok(true)
+    }
+
+    /// Capture a clean canvas region using this surface's persistent GPU caches.
+    pub fn capture_canvas_pixels(
+        &mut self,
+        rect: op_editor_ui::Rect,
+        paint: &mut dyn FnMut(&mut dyn RenderBackend),
+    ) -> Result<
+        op_editor_core::eyedropper_pixels::CanvasPixels,
+        op_editor_core::eyedropper::SampleError,
+    > {
+        self.recover_if_device_lost()
+            .map_err(|_| op_editor_core::eyedropper::SampleError::ReadbackFailed)?;
+        sync_text_engine_fonts(&mut self.text_engine, &mut self.font_generation);
+        canvas_capture::capture_canvas_pixels(
+            &self.ctx,
+            &mut self.renderer,
+            &mut self.canvas_capture_target,
+            &self.text_engine,
+            rect,
+            self.dpi,
+            paint,
+        )
     }
 
     /// Record a `RenderBackend` (`jian_widgets::Painter`) frame via
@@ -380,6 +408,7 @@ impl Drop for WgpuDesktopSurface {
 pub struct WgpuDesktopRenderer {
     ctx: GpuContext,
     renderer: GpuRenderer,
+    canvas_capture_target: Option<OffscreenTarget>,
     target: OffscreenTarget,
     text_engine: Arc<JianTextEngine>,
     a11y_bridge: DesktopBridge,
@@ -415,6 +444,7 @@ impl WgpuDesktopRenderer {
         Ok(Self {
             ctx,
             renderer,
+            canvas_capture_target: None,
             target,
             text_engine: Arc::new(JianTextEngine::new()),
             a11y_bridge: DesktopBridge::new(),
@@ -510,6 +540,7 @@ impl WgpuDesktopRenderer {
         }
         let _new_epoch = self.ctx.recover()?;
         self.renderer.sync_epoch(&self.ctx);
+        self.canvas_capture_target = None;
         let (pw, ph) =
             scaled_physical_dimensions(self.logical_width, self.logical_height, self.dpi);
         self.target = OffscreenTarget::new(&self.ctx, pw, ph)?;
@@ -568,6 +599,30 @@ impl WgpuDesktopRenderer {
         self.paint_to_rgba8_with_clear(op_editor_ui::Color::BLACK, paint_fn)
     }
 
+    /// Capture window-logical canvas coordinates into bounded physical pixels.
+    /// The capture target is independent of the visible frame target.
+    pub fn capture_canvas_pixels(
+        &mut self,
+        rect: op_editor_ui::Rect,
+        mut paint: impl FnMut(&mut dyn RenderBackend),
+    ) -> Result<
+        op_editor_core::eyedropper_pixels::CanvasPixels,
+        op_editor_core::eyedropper::SampleError,
+    > {
+        self.recover_if_device_lost()
+            .map_err(|_| op_editor_core::eyedropper::SampleError::ReadbackFailed)?;
+        sync_text_engine_fonts(&mut self.text_engine, &mut self.font_generation);
+        canvas_capture::capture_canvas_pixels(
+            &self.ctx,
+            &mut self.renderer,
+            &mut self.canvas_capture_target,
+            &self.text_engine,
+            rect,
+            self.dpi,
+            &mut paint,
+        )
+    }
+
     /// Paint a live [`crate::WidgetHostNative`] editor frame into an RGBA8 buffer.
     #[cfg(all(
         feature = "widget-host",
@@ -585,6 +640,9 @@ impl WgpuDesktopRenderer {
     ) -> Result<Vec<u8>, DesktopSurfaceError> {
         let vw = self.logical_width as f32;
         let vh = self.logical_height as f32;
+        host.prepare_eyedropper_capture(vw, vh, self.dpi, |rect, paint| {
+            self.capture_canvas_pixels(rect, paint)
+        });
         self.paint_to_rgba8(|backend| {
             host.paint(backend, vw, vh);
         })

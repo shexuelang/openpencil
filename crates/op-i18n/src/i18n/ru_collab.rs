@@ -691,6 +691,15 @@ pub fn lookup(key: &str) -> Option<&'static str> {
         "motion.keyframe.addProperty" => "+ Добавить свойство",
         "settings.system.agentSwarm" => "Рой курсоров",
         "settings.system.agentSwarmDesc" => "Курсоры агентов и каркасные заглушки во время генерации дизайна.",
+        "eyedropper.canvas" => "Цвет с холста",
+        "eyedropper.screen" => "Цвет с экрана",
+        "eyedropper.unavailable" => "Захват цвета с экрана недоступен",
+        "eyedropper.unsupportedTarget" => "Этот цветовой объект нельзя изменить",
+        "eyedropper.readbackFailed" => "Не удалось прочитать отрисованный холст",
+        "eyedropper.imageTooLarge" => "Холст слишком велик для захвата цвета",
+        "eyedropper.staleTarget" => "Объект изменён; начните захват заново",
+        "eyedropper.hint" => "Щелчок — взять цвет · Esc — отмена",
+        "eyedropper.variableHint" => "Правка переменной влияет на все ссылки",
         _ => return None,
     })
 }

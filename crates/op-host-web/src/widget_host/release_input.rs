@@ -4,7 +4,9 @@
 //! the repo's 800-line cap.
 
 use op_editor_core::ButtonPressTarget;
-use op_editor_ui::widgets::host_surface_bridge::ImageCropHostExt;
+use op_editor_ui::widgets::host_surface_bridge::{
+    EditorHostSurface, EditorHostSurfaceExt, ImageCropHostExt,
+};
 use op_editor_ui::Point2D;
 
 use super::{LayerDragState, MarqueeDragState, WidgetHost};
@@ -36,6 +38,11 @@ impl WidgetHost {
     pub fn apply_release_with_viewport(&mut self, viewport_w: f32, viewport_h: f32) -> bool {
         self.last_viewport_w = viewport_w;
         self.last_viewport_h = viewport_h;
+        let was_eyedropper_active = self.editor_state.eyedropper_active();
+        let allowed = was_eyedropper_active && self.host_collab_allows_color_picker_mutation();
+        if self.eyedropper_pointer_release(was_eyedropper_active, allowed) {
+            return true;
+        }
         if let Some(consumed) = self.try_release_web_kit_primary() {
             return consumed;
         }

@@ -331,6 +331,9 @@ impl WidgetHostNative {
         viewport_height: f32,
         zoom_intent: bool,
     ) -> bool {
+        if self.editor_state.eyedropper_active() {
+            return true;
+        }
         if let Some(scrolled) =
             self.scroll_home_surface(x, y, delta_y, viewport_width, viewport_height)
         {

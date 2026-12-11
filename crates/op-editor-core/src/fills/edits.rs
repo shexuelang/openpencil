@@ -164,6 +164,19 @@ pub fn set_primary_stroke_hex(node: &mut PenNode, hex: &str) -> bool {
     true
 }
 
+/// Replace exactly one existing shadow colour, preserving its other fields.
+pub fn set_shadow_color_at(node: &mut PenNode, index: usize, hex: &str) -> bool {
+    if !matches!(node_effects(node).get(index), Some(PenEffect::Shadow(_))) {
+        return false;
+    }
+    let Some(PenEffect::Shadow(shadow)) = node_effects_mut(node).and_then(|v| v.get_mut(index))
+    else {
+        return false;
+    };
+    shadow.color = hex.to_owned();
+    true
+}
+
 /// Append a default drop-shadow effect — mirrors a common CSS card
 /// shadow (`0 4px 8px rgba(0,0,0,0.25)`). `false` for variants that
 /// carry no `effects` field.

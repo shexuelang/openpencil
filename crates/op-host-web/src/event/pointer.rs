@@ -59,6 +59,47 @@ pub fn classify_mouse_press_button(button: i16) -> MousePressAction {
     }
 }
 
+/// Identify Apple browser platforms, including iPadOS desktop user agents.
+pub fn platform_is_apple(platform: &str) -> bool {
+    let platform = platform.to_ascii_lowercase();
+    platform.contains("mac") || platform.contains("iphone") || platform.contains("ipad")
+}
+
+/// Cmd selects deeply on Apple platforms, Ctrl on other platforms.
+/// Apple Ctrl+click remains available for the system secondary-click gesture.
+pub fn deep_select_modifier(is_apple: bool, meta_key: bool, ctrl_key: bool) -> bool {
+    if is_apple {
+        meta_key
+    } else {
+        ctrl_key
+    }
+}
+
+#[cfg(test)]
+mod deep_selection_tests {
+    use super::*;
+
+    #[test]
+    fn platform_controls_deep_selection_modifier() {
+        for platform in ["MacIntel", "iPhone", "iPad", "Mozilla Macintosh"] {
+            assert!(platform_is_apple(platform));
+        }
+        for platform in ["Win32", "Linux x86_64", "Android", ""] {
+            assert!(!platform_is_apple(platform));
+        }
+        for is_apple in [false, true] {
+            for meta in [false, true] {
+                for ctrl in [false, true] {
+                    assert_eq!(
+                        deep_select_modifier(is_apple, meta, ctrl),
+                        if is_apple { meta } else { ctrl }
+                    );
+                }
+            }
+        }
+    }
+}
+
 /// Convert a browser event's canvas-local offset into the logical
 /// coordinate space the Rust widget host uses.
 ///

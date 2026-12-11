@@ -120,7 +120,8 @@ impl Widget for ColorPicker {
             sat: self.state.sat,
             val: self.state.val,
             title: target_label(self.state.target),
-            eyedropper_icon: Icon::Pencil.paths(),
+            // Paint the action below with a larger, higher-contrast glyph.
+            eyedropper_icon: &[],
             close_icon: Icon::Close.paths(),
             hex_input: self.state.hex_focused.then_some(&self.state.hex_input),
             rgb_input: self.state.rgb_focus.map(|ch| (ch, &self.state.rgb_input)),
@@ -130,6 +131,21 @@ impl Widget for ColorPicker {
             cx.backend,
             rect,
             &crate::widgets::button::tokens_from_theme(&self.theme),
+        );
+        // Match jian's 20×20 eyedropper hit target without changing vendor code.
+        // Header (8+28), SV (140), row gap (8), button offset (6).
+        let button = Rect::xywh(rect.origin.x + 8.0, rect.origin.y + 190.0, 20.0, 20.0);
+        cx.backend
+            .fill_round_rect(button, 4.0, self.theme.secondary);
+        cx.backend
+            .stroke_round_rect(button, 4.0, self.theme.border, 1.0);
+        crate::widgets::icons::draw_icon(
+            cx.backend,
+            Icon::Pipette,
+            Point2D::new(button.origin.x + 1.0, button.origin.y + 1.0),
+            18.0,
+            self.theme.foreground,
+            1.75,
         );
     }
 

@@ -61,7 +61,7 @@ pub(crate) fn parse_basic_string(value: &str, line: usize) -> Result<String, Val
                         return Err(err(
                             line,
                             format!("unsupported string escape `\\{escaped}`"),
-                        ))
+                        ));
                     }
                 });
             }

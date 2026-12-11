@@ -4,7 +4,8 @@
 
 use op_host_native::{DesktopRenderer, WidgetHostNative};
 
-/// Paint pass — clear, scale by DPI, dispatch to the widget host, and present.
+/// Paint pass — capture a pending clean canvas sample, record the visible
+/// widget frame at the surface DPI, and present.
 /// Returns `true` when a frame was actually presented to the swapchain.
 pub fn paint(
     renderer: &mut DesktopRenderer,

@@ -677,6 +677,15 @@ pub fn lookup(key: &str) -> Option<&'static str> {
         "motion.keyframe.addProperty" => "+ プロパティを追加",
         "settings.system.agentSwarm" => "カーソルスウォーム",
         "settings.system.agentSwarmDesc" => "デザイン生成中にエージェントカーソルとスケルトンを表示します。",
+        "eyedropper.canvas" => "キャンバスから採色",
+        "eyedropper.screen" => "画面から採色",
+        "eyedropper.unavailable" => "画面からの採色は利用不可",
+        "eyedropper.unsupportedTarget" => "この色の対象は編集できません",
+        "eyedropper.readbackFailed" => "描画済みキャンバスを読み取れません",
+        "eyedropper.imageTooLarge" => "キャンバスが大きすぎて採色できません",
+        "eyedropper.staleTarget" => "対象が変わりました。採色を再開してください",
+        "eyedropper.hint" => "クリックで採色 · Esc で中止",
+        "eyedropper.variableHint" => "変数の編集はすべての参照に反映されます",
         _ => return None,
     })
 }

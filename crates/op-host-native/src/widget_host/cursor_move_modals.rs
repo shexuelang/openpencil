@@ -6,6 +6,7 @@
 
 use super::WidgetHostNative;
 use op_editor_ui::widgets::host_scroll_slides_bridge::OverlayPickerHostExt;
+use op_editor_ui::widgets::host_surface_bridge::EditorHostSurface;
 use op_editor_ui::Point2D;
 
 impl WidgetHostNative {
@@ -44,7 +45,7 @@ impl WidgetHostNative {
         }
         if let Some(state) = self.editor_state.ui.color_picker.clone() {
             if let Some(kind) = state.drag {
-                if !self.collab_allows_color_picker_mutation() {
+                if !self.host_collab_allows_color_picker_mutation() {
                     self.editor_state.color_picker_set_drag(None);
                     return Some(true);
                 }

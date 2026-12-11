@@ -146,6 +146,9 @@ impl WidgetHost {
         viewport_height: f32,
     ) -> bool {
         self.last_viewport_w = viewport_width;
+        if self.editor_state.eyedropper_active() {
+            return true;
+        }
         // Studio Home is a takeover: its overlays and page own every wheel.
         if let Some(scrolled) = self.wheel_home(x, y, delta_y, viewport_width, viewport_height) {
             return scrolled;
@@ -257,6 +260,9 @@ impl WidgetHost {
         viewport_width: f32,
         viewport_height: f32,
     ) -> bool {
+        if self.editor_state.eyedropper_active() {
+            return true;
+        }
         if let Some(scrolled) = self.wheel_home(x, y, dy, viewport_width, viewport_height) {
             return scrolled;
         }
@@ -334,6 +340,9 @@ impl WidgetHost {
     ) -> bool {
         self.last_viewport_w = viewport_width;
         self.last_viewport_h = viewport_height;
+        if self.editor_state.eyedropper_active() {
+            return self.eyedropper_cancel_press();
+        }
         if self.over_topmost_panel(x, y, viewport_width, viewport_height)
             || !self.over_canvas(x, y, viewport_width, viewport_height)
         {

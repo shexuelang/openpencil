@@ -380,6 +380,15 @@ impl WidgetHostNative {
     /// line cap; reordering these calls changes which surface owns a
     /// cursor move. See `crates/CLAUDE.md` for the canonical hit-test
     /// order before touching anything here.
+    pub fn set_modifier_deep_select(&mut self, held: bool) -> bool {
+        use op_editor_ui::widgets::host_surface_bridge::EditorHostSurface;
+        let changed = self.host_set_deep_select_held(held);
+        if changed {
+            self.last_hover_probe = None;
+        }
+        changed
+    }
+
     pub fn apply_cursor_move(&mut self, x: f32, y: f32) -> bool {
         self.apply_cursor_move_inner(x, y)
     }
@@ -399,6 +408,15 @@ impl WidgetHostNative {
     }
 
     fn apply_cursor_move_inner(&mut self, x: f32, y: f32) -> bool {
+        if self.editor_state.eyedropper_active() {
+            return self.eyedropper_pointer_move(
+                x,
+                y,
+                self.last_viewport_w,
+                self.last_viewport_h,
+                self.eyedropper.dpi(),
+            );
+        }
         if let Some(changed) = self.update_agent_settings_touch_gesture(x, y) {
             return changed;
         }

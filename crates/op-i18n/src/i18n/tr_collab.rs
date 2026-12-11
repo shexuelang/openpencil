@@ -661,6 +661,15 @@ pub fn lookup(key: &str) -> Option<&'static str> {
         "motion.keyframe.addProperty" => "+ Özellik ekle",
         "settings.system.agentSwarm" => "İmleç sürüsü",
         "settings.system.agentSwarmDesc" => "Tasarım oluşturulurken ajan imleçleri ve iskelet yer tutucuları.",
+        "eyedropper.canvas" => "Tuvalden renk al",
+        "eyedropper.screen" => "Ekrandan renk al",
+        "eyedropper.unavailable" => "Ekrandan renk alma kullanılamıyor",
+        "eyedropper.unsupportedTarget" => "Bu renk hedefi düzenlenemez",
+        "eyedropper.readbackFailed" => "İşlenmiş tuval okunamadı",
+        "eyedropper.imageTooLarge" => "Tuval renk almak için çok büyük",
+        "eyedropper.staleTarget" => "Hedef değişti; renk almayı yeniden başlat",
+        "eyedropper.hint" => "Tıkla: renk al · Esc: iptal et",
+        "eyedropper.variableHint" => "Değişkeni düzenlemek tüm başvuruları etkiler",
         _ => return None,
     })
 }

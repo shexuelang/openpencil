@@ -10,7 +10,7 @@
 //! per-event state they share.
 use op_editor_ui::widgets::host_dispatch_bridge::ImagePanelHostExt;
 use op_editor_ui::widgets::host_dispatch_bridge::PenHostExt;
-use op_editor_ui::widgets::host_surface_bridge::EditorHostSurfaceExt;
+use op_editor_ui::widgets::host_surface_bridge::{EditorHostSurface, EditorHostSurfaceExt};
 use op_editor_ui::widgets::host_surface_bridge::SlideshowHostExt;
 use op_editor_ui::widgets::press_flow::{
     self, LayerContextMenuPress, LayerContextStep, PropertyOverlayPress,
@@ -29,6 +29,9 @@ impl WidgetHost {
     /// Right-click handler — opens the LayerPanel context menu on
     /// a layer or page row.
     pub fn apply_right_press(&mut self, x: f32, y: f32, viewport_w: f32, viewport_h: f32) -> bool {
+        if self.editor_state.eyedropper_active() {
+            return self.eyedropper_cancel_press();
+        }
         self.commit_variable_row_focus_if_any();
         self.close_image_popovers_for_higher_overlay();
         if self.over_topmost_panel(x, y, viewport_w, viewport_h) {
@@ -142,6 +145,17 @@ impl WidgetHost {
         self.last_viewport_h = viewport_height;
         self.last_cursor_x = x;
         self.last_cursor_y = y;
+        if self.editor_state.eyedropper_active() {
+            let allow_mutation = self.host_collab_allows_color_picker_mutation();
+            return self.eyedropper_pointer_press(
+                x,
+                y,
+                viewport_width,
+                viewport_height,
+                self.eyedropper.dpi(),
+                allow_mutation,
+            );
+        }
         if let Some(consumed) =
             self.try_press_web_kit_primary(x, y, viewport_width, viewport_height)
         {

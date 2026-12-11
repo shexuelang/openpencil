@@ -235,7 +235,7 @@ impl EditorState {
             }
             // TS parity (text-section.tsx:134): font-size input is min=1 max=999.
             PropertyFocus::FontSize => {
-                return self.cmd_set_node_font_size(&sel, value.clamp(1.0, 999.0))
+                return self.cmd_set_node_font_size(&sel, value.clamp(1.0, 999.0));
             }
             PropertyFocus::FontWeight => {
                 if !value.is_finite() {

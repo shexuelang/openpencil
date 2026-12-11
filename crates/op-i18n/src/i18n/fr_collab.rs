@@ -661,6 +661,15 @@ pub fn lookup(key: &str) -> Option<&'static str> {
         "motion.keyframe.addProperty" => "+ Ajouter une propriété",
         "settings.system.agentSwarm" => "Essaim de curseurs",
         "settings.system.agentSwarmDesc" => "Curseurs d'agents et squelettes de chargement pendant la génération.",
+        "eyedropper.canvas" => "Prélever sur le canevas",
+        "eyedropper.screen" => "Prélever à l'écran",
+        "eyedropper.unavailable" => "Prélèvement à l'écran indisponible",
+        "eyedropper.unsupportedTarget" => "Cette cible couleur n'est pas modifiable",
+        "eyedropper.readbackFailed" => "Lecture du canevas rendu impossible",
+        "eyedropper.imageTooLarge" => "Canevas trop grand pour prélever",
+        "eyedropper.staleTarget" => "Cible modifiée ; relancez le prélèvement",
+        "eyedropper.hint" => "Clic pour prélever · Échap pour annuler",
+        "eyedropper.variableHint" => "Modifier la variable affecte ses références",
         _ => return None,
     })
 }

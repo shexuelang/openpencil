@@ -330,9 +330,13 @@ pub(super) async fn mount_web(canvas_id: String) -> Result<(), JsValue> {
                         return;
                     };
                     b.host.set_clocks(now_ms_perf(), now_unix_secs());
-                    let committed = evt.data().unwrap_or_default();
-                    let ime_evt = crate::event::ime::composition_end(committed);
-                    let consumed = b.host.apply_ime(&ime_evt);
+                    let consumed = if b.host.editor_state().eyedropper_request().is_some() {
+                        false
+                    } else {
+                        let committed = evt.data().unwrap_or_default();
+                        let ime_evt = crate::event::ime::composition_end(committed);
+                        b.host.apply_ime(&ime_evt)
+                    };
                     if let Some(ime) = b.ime.as_ref() {
                         ime.clear();
                     }
@@ -359,6 +363,13 @@ pub(super) async fn mount_web(canvas_id: String) -> Result<(), JsValue> {
                     let Ok(mut b) = inner.try_borrow_mut() else {
                         return;
                     };
+                    if b.host.editor_state().eyedropper_request().is_some() {
+                        evt.prevent_default();
+                        if let Some(ime) = b.ime.as_ref() {
+                            ime.clear();
+                        }
+                        return;
+                    }
                     b.host.set_clocks(now_ms_perf(), now_unix_secs());
                     let consumed = b.host.apply_paste_text(&text);
                     if let Some(ime) = b.ime.as_ref() {

@@ -36,6 +36,8 @@ pub mod tree;
 pub(crate) mod font_picker_cache;
 pub mod home_surface;
 pub mod host_dispatch_bridge;
+#[path = "host_eyedropper_ext.rs"]
+mod host_eyedropper_ext;
 pub mod host_input_flow;
 pub mod host_keyboard_flow;
 pub mod host_panel_bridge;
@@ -410,6 +412,11 @@ mod editor_toast_tests;
 pub mod export_dialog;
 pub mod export_menu_rows;
 pub mod export_quick_menu;
+pub mod eyedropper_canvas;
+pub mod eyedropper_flow;
+pub mod eyedropper_menu;
+#[cfg(test)]
+mod eyedropper_tests;
 pub mod figma_import;
 pub mod figma_import_progress;
 pub mod file_drop_overlay;

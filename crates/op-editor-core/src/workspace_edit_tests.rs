@@ -5,7 +5,16 @@ fn unpunctuated_preservation_tail_does_not_erase_a_phone_page_edit() {
     let mut state = normal_work();
     state.editor_ui.workspace.selected = 2;
     state.editor_ui.workspace.stage_page_edit("profile-id", 2);
-    assert_eq!(resolve_workspace_edit_scope(&state,"change only the action title on this page to checked tutorial keep everything else unchanged"),WorkspaceEditScope::Target(PageEditTarget {board_id:"profile-id".into(),index:2}));
+    assert_eq!(
+        resolve_workspace_edit_scope(
+            &state,
+            "change only the action title on this page to checked tutorial keep everything else unchanged"
+        ),
+        WorkspaceEditScope::Target(PageEditTarget {
+            board_id: "profile-id".into(),
+            index: 2
+        })
+    );
     state.editor_ui.workspace.clear_staged_page_edit();
     assert_eq!(
         resolve_workspace_edit_scope(&state, "change Home title keep Orders unchanged"),
@@ -256,7 +265,14 @@ fn english_sentences_separate_protection_but_decimal_values_remain_intact() {
         "Update the colors of this page to a warm, light palette. Keep its layout and the other pages unchanged.",
         "Update this page’s title to a font size of 14.5. Keep other pages unchanged.",
     ] {
-        assert_eq!(resolve_workspace_edit_scope(&state,prompt),WorkspaceEditScope::Target(PageEditTarget {board_id:"home-id".into(),index:0}),"{prompt}");
+        assert_eq!(
+            resolve_workspace_edit_scope(&state, prompt),
+            WorkspaceEditScope::Target(PageEditTarget {
+                board_id: "home-id".into(),
+                index: 0
+            }),
+            "{prompt}"
+        );
     }
 }
 
@@ -296,7 +312,11 @@ fn instructions_after_unquoted_copy_remain_authoritative() {
         "Change Home title to Coffee keep Orders unchanged and change Profile title to How to create",
         "Do not change Home title to Create a new page",
     ] {
-        assert_eq!(resolve_workspace_edit_scope(&state, prompt), WorkspaceEditScope::NeedsTarget, "{prompt}");
+        assert_eq!(
+            resolve_workspace_edit_scope(&state, prompt),
+            WorkspaceEditScope::NeedsTarget,
+            "{prompt}"
+        );
     }
     for prompt in [
         "Change Home title to Coffee; create a new page",

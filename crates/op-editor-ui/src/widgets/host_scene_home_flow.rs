@@ -494,11 +494,13 @@ pub trait HostInteractionExt: HostInteractionSurface {
     ) -> bool {
         let now_ms = self.host_now_ms();
         let (shift_held, _, _, _) = self.ix_flags();
+        let deep_select_held = self.host_deep_select_held();
         let Some(resolved) = core_drag::resolve_canvas_press(
             self.host_editor_state_mut(),
             hit_path,
             now_ms,
             shift_held,
+            deep_select_held,
         ) else {
             return false;
         };
@@ -541,6 +543,9 @@ pub trait HostInteractionExt: HostInteractionSurface {
                 self.host_mark_dirty();
             }
             CanvasPressResolution::Selected { should_start_drag } => {
+                if deep_select_held && !shift_held {
+                    self.ix_on_action(HostInteractionAction::ClearLastHoverProbe);
+                }
                 self.ix_on_action(HostInteractionAction::ScrollLayerSelection(
                     viewport_w, viewport_h,
                 ));

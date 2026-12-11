@@ -128,6 +128,34 @@ fn headless_wgpu_renders_painter_shapes_resize_dpi_and_recovers_device_lost() {
     let _ = renderer.teardown();
 }
 
+#[test]
+fn eyedropper_capture_maps_window_coordinates_at_fractional_dpi() {
+    use op_editor_core::eyedropper::{SampleError, Srgb};
+
+    let _wgpu = WGPU_RENDERER_TEST_LOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let mut renderer = WgpuDesktopRenderer::new_headless(100, 80, 1.25).unwrap();
+    let rect = Rect::xywh(31.25, 17.5, 11.0, 9.0);
+    let pixels = renderer
+        .capture_canvas_pixels(rect, |backend| {
+            backend.fill_rect(rect, rgba(1.0, 0.0, 0.0, 1.0));
+            backend.fill_rect(Rect::xywh(35.25, 21.5, 4.0, 4.0), rgba(0.0, 0.0, 1.0, 1.0));
+        })
+        .unwrap();
+    assert_eq!((pixels.width, pixels.height), (14, 12));
+    assert_eq!(pixels.sample(32.25, 18.5), Some(Srgb(255, 0, 0)));
+    assert_eq!(pixels.sample(37.25, 23.5), Some(Srgb(0, 0, 255)));
+    assert_eq!(pixels.position(42.24, 26.49), Some((13, 11)));
+    assert_eq!(pixels.sample(42.25, 18.5), None);
+
+    let oversized = Rect::xywh(0.0, 0.0, 8192.0, 8192.0);
+    assert!(matches!(
+        renderer.capture_canvas_pixels(oversized, |_| panic!("oversized canvas reached paint")),
+        Err(SampleError::ImageTooLarge)
+    ));
+}
+
 #[cfg(feature = "widget-host")]
 #[test]
 fn headless_wgpu_renders_live_widget_host_editor_frame() {

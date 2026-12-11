@@ -179,6 +179,17 @@ impl WidgetHost {
         // paint pass. Every widget builder below reads `editor_state`
         // directly; the canvas reads `self.layout_scene`.
         self.refresh_layout_scene();
+        // Sampling owns the whole editor surface so chrome and selection
+        // adornments cannot cover the clean canvas or its magnified preview.
+        if self.eyedropper.paint(
+            &self.editor_state,
+            &self.layout_scene,
+            &mut *backend,
+            viewport_width,
+            viewport_height,
+        ) {
+            return;
+        }
         // The Studio generation workspace replaces the TopBar and the rails
         // while docked: its chrome paints UNDER the canvas here, the canvas
         // and the pinned chat paint through the ordinary sections below at

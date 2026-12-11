@@ -35,6 +35,7 @@
 //! Functions that pull in `op_editor_ui::widgets::*` MUST live
 //! in this file (per spec §1.4). Phase B4 boundary check enforces.
 
+use op_editor_ui::widgets::host_surface_bridge::Sampling;
 use op_editor_ui::widgets::host_frame_bookkeeping as bookkeeping;
 use op_editor_ui::widgets::TOP_BAR_HEIGHT;
 use op_editor_ui::{Point2D, Rect, Theme};
@@ -62,6 +63,8 @@ mod blur_inputs;
 mod blur_inputs_tests;
 #[cfg(test)]
 mod boolean_toolbar_tests;
+#[cfg(test)]
+mod canvas_deep_select_tests;
 #[cfg(test)]
 mod canvas_hierarchy_tests;
 mod chat_design_apply;
@@ -112,6 +115,7 @@ mod geometry;
 mod group_ops;
 mod history_guard;
 mod host_bridge_impl;
+mod eyedropper_capture;
 mod host_lifecycle;
 mod hover_clear;
 mod hover_property_panel;
@@ -272,6 +276,8 @@ pub struct WidgetHost {
     /// mutate this; paint + the input hit-test read the derived
     /// `layout_scene` rebuilt from it (see `refresh_layout_scene`).
     pub(in crate::widget_host) editor_state: op_editor_core::EditorState,
+    /// Shared sampler state; GPU capture is supplied by the web renderer.
+    pub(in crate::widget_host) eyedropper: Sampling,
     /// Derived paint-only `LayoutScene` of `editor_state` — the
     /// layout-resolved render tree the `CanvasViewport` paints AND
     /// the host's canvas hit-test queries. Rebuilt lazily by
@@ -388,6 +394,8 @@ pub struct WidgetHost {
     /// Whether Alt/Option is currently held. Node dragging uses this
     /// to duplicate the current selection before moving it.
     pub(in crate::widget_host) alt_held: bool,
+    /// Cmd on Apple platforms or Ctrl elsewhere selects the deepest canvas hit.
+    pub(in crate::widget_host) deep_select_held: bool,
     /// Host clock in ms — set by `lib.rs` on each event from
     /// `performance.now()`. Used for double-click detection.
     pub(in crate::widget_host) now_ms: u64,

@@ -165,6 +165,7 @@ impl EditorState {
         fill_index: usize,
         anchor_y: f32,
     ) -> bool {
+        self.cancel_eyedropper();
         let sel = self.selection.anchor.clone();
         if !sel.is_real() || !self.is_editable(&sel) {
             return false;
@@ -287,6 +288,7 @@ impl EditorState {
         anchor_x: Option<f32>,
         anchor_y: f32,
     ) -> bool {
+        self.cancel_eyedropper();
         let name = variable.into();
         // Resolve the variable's current colour to seed HSV. Reject
         // unknown names, non-Color kinds, and non-hex scalars.
@@ -436,6 +438,7 @@ impl EditorState {
     /// stack when the colour actually changed; drops it otherwise.
     /// Returns true when a picker was open.
     pub fn close_color_picker(&mut self) -> bool {
+        self.cancel_eyedropper();
         let Some(state) = self.ui.color_picker.take() else {
             return false;
         };
@@ -448,12 +451,26 @@ impl EditorState {
         // snapshot carries a full `PenDocument` (variables included),
         // so undo restores the variable for free — see `history.rs`.
         let changed = if let Some(name) = &state.variable {
-            // The active-theme selection is rebuilt-on-load transient
-            // state, stable across the (short-lived) picker session, so
-            // resolve the pre-edit snapshot's variable under the SAME
-            // active theme as the live `resolve_variable` uses.
-            let before = snapshot_variable_hex(&snap, name, &self.ui.variables.active_theme);
-            let after = self.resolve_variable(name).and_then(scalar_as_hex);
+            // A concrete column is independent of the active theme; compare
+            // the clicked variant on both sides of the transaction.
+            let (before, after) = if let Some((axis, value)) = &state.variable_theme {
+                let before = snap
+                    .doc
+                    .variables()
+                    .and_then(|vars| vars.get(name))
+                    .and_then(|def| variant_scalar(&def.value, axis, value))
+                    .and_then(scalar_as_hex);
+                let after = self
+                    .find_variable(name)
+                    .and_then(|def| variant_scalar(&def.value, axis, value))
+                    .and_then(scalar_as_hex);
+                (before, after)
+            } else {
+                (
+                    snapshot_variable_hex(&snap, name, &self.ui.variables.active_theme),
+                    self.resolve_variable(name).and_then(scalar_as_hex),
+                )
+            };
             before != after
         } else if let Some(ref_id) = match self.selected_node() {
             Some(jian_ops_schema::node::PenNode::Ref(_)) => Some(self.selection.anchor.clone()),

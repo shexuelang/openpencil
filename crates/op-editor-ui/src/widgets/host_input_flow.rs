@@ -390,12 +390,14 @@ pub fn resolve_canvas_node_press_core(
     hit_path: &[NodeId],
     now_ms: u64,
     shift_held: bool,
+    deep_select_held: bool,
     text_edit_was_active: bool,
     mut on_crop_hit: impl FnMut(&mut EditorState, &NodeId) -> bool,
     mut on_exit_crop: impl FnMut(&mut EditorState),
     mut on_enter_crop: impl FnMut(&mut EditorState) -> bool,
 ) -> Option<CanvasPressResolution> {
-    let resolved = core_drag::resolve_canvas_press(state, hit_path, now_ms, shift_held)?;
+    let resolved =
+        core_drag::resolve_canvas_press(state, hit_path, now_ms, shift_held, deep_select_held)?;
     if let Some(editing) = state.editor_ui.image_crop_editing.clone() {
         if hit_path.contains(&editing) && on_crop_hit(state, &editing) {
             return None;

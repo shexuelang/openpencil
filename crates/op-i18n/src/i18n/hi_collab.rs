@@ -665,6 +665,15 @@ pub fn lookup(key: &str) -> Option<&'static str> {
         "motion.keyframe.addProperty" => "+ प्रॉपर्टी जोड़ें",
         "settings.system.agentSwarm" => "कर्सर झुंड",
         "settings.system.agentSwarmDesc" => "डिज़ाइन बनते समय एजेंट कर्सर और स्केलेटन प्लेसहोल्डर दिखाता है।",
+        "eyedropper.canvas" => "कैनवास से रंग चुनें",
+        "eyedropper.screen" => "स्क्रीन से रंग चुनें",
+        "eyedropper.unavailable" => "स्क्रीन से रंग चुनना उपलब्ध नहीं",
+        "eyedropper.unsupportedTarget" => "यह रंग लक्ष्य बदला नहीं जा सकता",
+        "eyedropper.readbackFailed" => "रेंडर किया कैनवास पढ़ नहीं सके",
+        "eyedropper.imageTooLarge" => "रंग चुनने के लिए कैनवास बहुत बड़ा है",
+        "eyedropper.staleTarget" => "लक्ष्य बदला; रंग फिर से चुनें",
+        "eyedropper.hint" => "क्लिक से रंग चुनें · Esc से रद्द करें",
+        "eyedropper.variableHint" => "वेरिएबल बदलने से सभी संदर्भ बदलते हैं",
         _ => return None,
     })
 }

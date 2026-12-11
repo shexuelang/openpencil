@@ -18,6 +18,9 @@ impl WidgetHostNative {
         viewport_width: f32,
         viewport_height: f32,
     ) -> bool {
+        if self.editor_state.eyedropper_active() {
+            return true;
+        }
         let cancelled = self.cancel_native_touch_gestures();
         if let Some(scrolled) = self.scroll_home_surface(x, y, dy, viewport_width, viewport_height)
         {

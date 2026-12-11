@@ -51,6 +51,16 @@ impl EditorHostSurface for WidgetHost {
     fn host_now_ms(&self) -> u64 {
         self.now_ms
     }
+    fn host_deep_select_held(&self) -> bool {
+        self.deep_select_held
+    }
+    fn host_set_deep_select_held(&mut self, held: bool) -> bool {
+        op_editor_ui::widgets::host_frame_bookkeeping::set_deep_select_held(
+            &mut self.deep_select_held,
+            held,
+        )
+    }
+    op_editor_ui::impl_editor_host_input_access!();
     fn host_theme(&self) -> &Theme {
         &self.theme
     }

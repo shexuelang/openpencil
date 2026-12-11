@@ -23,6 +23,8 @@ use thiserror::Error;
 mod browser_measure;
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 mod browser_text;
+#[cfg(target_arch = "wasm32")]
+mod eyedropper_capture;
 mod mount;
 mod painter;
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
@@ -62,6 +64,13 @@ pub struct WgpuWebBackend {
     ctx: GpuContext,
     surface: SurfaceSlot,
     offscreen: Option<OffscreenTarget>,
+    #[cfg(target_arch = "wasm32")]
+    eyedropper_target: Option<OffscreenTarget>,
+    #[cfg(target_arch = "wasm32")]
+    eyedropper_results: std::rc::Rc<std::cell::RefCell<Option<eyedropper_capture::CaptureResult>>>,
+    #[cfg(target_arch = "wasm32")]
+    active_eyedropper_request:
+        std::rc::Rc<std::cell::Cell<Option<op_editor_core::eyedropper::SampleRequest>>>,
     renderer: GpuRenderer,
     pub(super) painter: PainterSceneAdapter,
     text_engine: Arc<JianTextEngine>,
@@ -110,11 +119,15 @@ impl WgpuWebBackend {
             Arc::clone(&text_engine),
         )
         .with_baseline_text_origin(true);
+        let (eyedropper_results, active_eyedropper_request) = eyedropper_capture::new_mailbox();
 
         Ok(Self {
             ctx,
             surface: surface_slot,
             offscreen: None,
+            eyedropper_target: None,
+            eyedropper_results,
+            active_eyedropper_request,
             renderer,
             painter,
             text_engine,
@@ -178,6 +191,19 @@ impl WgpuWebBackend {
 
     pub fn dpr(&self) -> f32 {
         self.dpr
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    pub(crate) fn take_eyedropper_result(&mut self) -> Option<eyedropper_capture::CaptureResult> {
+        self.take_result()
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    pub(crate) fn set_active_eyedropper_request(
+        &self,
+        request: Option<op_editor_core::eyedropper::SampleRequest>,
+    ) {
+        self.set_active_request(request);
     }
 
     pub fn capabilities(&self) -> &AdapterCapabilities {

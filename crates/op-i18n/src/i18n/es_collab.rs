@@ -661,6 +661,15 @@ pub fn lookup(key: &str) -> Option<&'static str> {
         "motion.keyframe.addProperty" => "+ Añadir propiedad",
         "settings.system.agentSwarm" => "Enjambre de cursores",
         "settings.system.agentSwarmDesc" => "Cursores de agentes y marcadores esqueleto mientras se genera un diseño.",
+        "eyedropper.canvas" => "Tomar color del lienzo",
+        "eyedropper.screen" => "Tomar color de pantalla",
+        "eyedropper.unavailable" => "Muestreo de pantalla no disponible",
+        "eyedropper.unsupportedTarget" => "Este destino de color no es editable",
+        "eyedropper.readbackFailed" => "No se pudo leer el lienzo renderizado",
+        "eyedropper.imageTooLarge" => "Lienzo demasiado grande para muestrear",
+        "eyedropper.staleTarget" => "El destino cambió; repite el muestreo",
+        "eyedropper.hint" => "Clic para tomar color · Esc para cancelar",
+        "eyedropper.variableHint" => "Editar la variable afecta a sus referencias",
         _ => return None,
     })
 }

@@ -91,9 +91,6 @@ impl OverlayPickerHostSurface for WidgetHost {
     ) -> bool {
         true
     }
-    fn picker_collab_allows_color_picker(&mut self) -> bool {
-        true
-    }
     fn picker_start_design_md_drag(&mut self, grab_dx: f32, grab_dy: f32) {
         self.design_md_drag = Some(PanelDragState { grab_dx, grab_dy });
     }

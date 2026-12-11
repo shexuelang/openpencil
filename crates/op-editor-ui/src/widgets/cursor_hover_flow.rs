@@ -266,6 +266,7 @@ pub fn canvas_hover_target(
     scene: &LayoutScene,
     canvas_rect: Rect,
     point: Point2D,
+    deep_select_held: bool,
 ) -> Option<NodeId> {
     let canvas = CanvasViewport::from_editor(state, scene);
     if let Some(root) = canvas.frame_label_at_point(canvas_rect, point) {
@@ -280,6 +281,9 @@ pub fn canvas_hover_target(
         .node_path_at_doc_point(doc, state.viewport.zoom)
         .and_then(|path| {
             let path = path.into_iter().map(NodeId::new).collect::<Vec<_>>();
+            if deep_select_held {
+                return path.last().cloned();
+            }
             op_editor_core::selection_resolve::resolve_canvas_depth_targets(
                 &path,
                 state.editor_ui.entered_container.as_ref(),

@@ -548,8 +548,12 @@ pub fn resolve_canvas_press_action(
             return CanvasPressResolution::StartedPrimaryTextEdit;
         }
     }
+    let primary = resolved.primary;
     let should_start_drag =
-        core_drag::apply_canvas_press_selection(state, resolved.primary, shift_held, hit_path);
+        core_drag::apply_canvas_press_selection(state, primary.clone(), shift_held, hit_path);
+    if resolved.deep_select_held && !shift_held {
+        core_drag::enter_parent_scope_after_deep_select(state, &primary);
+    }
     CanvasPressResolution::Selected { should_start_drag }
 }
 

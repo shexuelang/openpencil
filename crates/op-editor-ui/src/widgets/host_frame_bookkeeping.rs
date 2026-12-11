@@ -18,6 +18,13 @@ use crate::layout_scene::LayoutScene;
 use crate::widgets::{AIChatPlaceholder, CanvasLayoutTransition};
 use crate::Rect;
 
+/// Update whether the canvas deep-select modifier is held.
+pub fn set_deep_select_held(current: &mut bool, held: bool) -> bool {
+    let changed = *current != held;
+    *current = held;
+    changed
+}
+
 /// Rotate `chat_panel_owner` when the active chat session (tab) changed
 /// since `last_chat_session_index` was recorded.
 ///

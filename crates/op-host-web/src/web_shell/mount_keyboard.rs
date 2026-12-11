@@ -14,17 +14,40 @@ pub(super) fn register_keyboard_listeners(
     win_target: &web_sys::EventTarget,
     listeners: &mut Vec<Listener>,
 ) -> Result<(), JsValue> {
+    let navigator = web_sys::window()
+        .expect("mounted browser window")
+        .navigator();
+    let is_apple =
+        crate::event::pointer::platform_is_apple(&navigator.platform().unwrap_or_default())
+            || crate::event::pointer::platform_is_apple(
+                &navigator.user_agent().unwrap_or_default(),
+            );
     {
         let inner = Rc::clone(inner);
         add_listener::<KeyboardEvent, _, _>(win_target, "keydown", listeners, move |evt| {
             use op_editor_core::ReorderDirection;
-            if evt.is_composing() {
-                return;
-            }
             let Ok(mut b) = inner.try_borrow_mut() else {
                 return;
             };
+            if b.host.editor_state().eyedropper_request().is_some() {
+                evt.prevent_default();
+                if evt.key() == "Escape" && b.host.apply_escape() {
+                    crate::repaint_coalescer::request();
+                }
+                return;
+            }
+            if evt.is_composing() {
+                return;
+            }
             b.host.set_clocks(now_ms_perf(), now_unix_secs());
+            let deep_select = crate::event::pointer::deep_select_modifier(
+                is_apple,
+                evt.meta_key(),
+                evt.ctrl_key(),
+            );
+            if b.host.set_modifier_deep_select(deep_select) && b.host.refresh_modifier_hover() {
+                crate::repaint_coalescer::request();
+            }
             let key = evt.key();
             let starts_space_pan = evt.code() == "Space"
                 && !evt.repeat()
@@ -219,14 +242,25 @@ pub(super) fn register_keyboard_listeners(
     {
         let inner = Rc::clone(inner);
         add_listener::<KeyboardEvent, _, _>(win_target, "keyup", listeners, move |evt| {
-            if evt.code() != "Space" {
-                return;
-            }
             let Ok(mut b) = inner.try_borrow_mut() else {
                 return;
             };
-            b.host.set_space_pan(false);
-            evt.prevent_default();
+            if b.host.editor_state().eyedropper_request().is_some() {
+                evt.prevent_default();
+                return;
+            }
+            let deep_select = crate::event::pointer::deep_select_modifier(
+                is_apple,
+                evt.meta_key(),
+                evt.ctrl_key(),
+            );
+            if b.host.set_modifier_deep_select(deep_select) && b.host.refresh_modifier_hover() {
+                crate::repaint_coalescer::request();
+            }
+            if evt.code() == "Space" {
+                b.host.set_space_pan(false);
+                evt.prevent_default();
+            }
         })?;
     }
 

@@ -23,6 +23,28 @@ use crate::widgets::{
 };
 use crate::{Point2D, Rect, RenderBackend, Theme};
 
+pub use crate::widgets::eyedropper_flow::Sampling;
+
+/// Implement host input accessors for both editor hosts.
+#[macro_export]
+macro_rules! impl_editor_host_input_access {
+    () => {
+        fn host_eyedropper_state_mut(
+            &mut self,
+        ) -> (
+            &mut op_editor_core::EditorState,
+            &mut $crate::widgets::eyedropper_flow::Sampling,
+            &$crate::layout_scene::LayoutScene,
+        ) {
+            (
+                &mut self.editor_state,
+                &mut self.eyedropper,
+                &self.layout_scene,
+            )
+        }
+    };
+}
+
 /// Minimal platform surface shared by `WidgetHostNative` and web `WidgetHost`.
 pub trait EditorHostSurface {
     fn host_editor_state(&self) -> &EditorState;
@@ -30,6 +52,49 @@ pub trait EditorHostSurface {
     fn host_layout_scene(&self) -> &LayoutScene;
     fn host_theme(&self) -> &Theme;
     fn host_now_ms(&self) -> u64;
+    #[doc = "Gate a picker-target mutation with the current collaboration role."]
+    fn host_collab_allows_color_picker_mutation(&mut self) -> bool {
+        let mutation = {
+            let Some(picker) = self.host_editor_state().ui.color_picker.as_ref() else {
+                return true;
+            };
+            op_editor_core::color_picker_collab_gate::mutation_for_color_picker(picker)
+        };
+        let now_ms = self.host_now_ms();
+        let state = self.host_editor_state_mut();
+        let result = state.editor_ui.collab.gate(
+            op_editor_core::CollabGateAction::Document(mutation),
+            op_editor_core::CollabEditSource::User,
+        );
+        if let Err(reason) = result {
+            state
+                .editor_ui
+                .collab
+                .set_notice(reason.notice_kind(), now_ms);
+            self.host_mark_dirty();
+            false
+        } else {
+            true
+        }
+    }
+    fn host_deep_select_held(&self) -> bool;
+    fn host_set_deep_select_held(&mut self, held: bool) -> bool;
+    fn host_eyedropper_state_mut(
+        &mut self,
+    ) -> (
+        &mut EditorState,
+        &mut crate::widgets::eyedropper_flow::Sampling,
+        &LayoutScene,
+    );
+    fn host_prepare_eyedropper_capture(
+        &mut self,
+        rect: Rect,
+        dpi: f32,
+    ) -> Option<op_editor_core::eyedropper::SampleRequest> {
+        let (state, eyedropper, scene) = self.host_eyedropper_state_mut();
+        eyedropper.validate(state, rect, dpi);
+        eyedropper.start_capture(state, scene, rect, dpi)
+    }
     fn host_mark_dirty(&mut self);
     fn host_refresh_layout_scene(&mut self);
     fn host_invalidate_scene_cache(&mut self);
@@ -42,6 +107,8 @@ pub trait EditorHostSurface {
 /// HTML-import diagnostics overlay, settings-modal caret editing, and shared
 /// overlay geometry getters.
 pub trait EditorHostSurfaceExt: EditorHostSurface {
+    crate::impl_editor_eyedropper_host_ext!();
+
     // --- Comments ---
 
     fn paint_comment_pins_layer(

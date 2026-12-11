@@ -78,7 +78,18 @@ impl ShellInner {
                 settings.web_credential_sync_error = sync_error;
             }
         }
+        #[cfg(target_arch = "wasm32")]
+        if let Some((request, result)) = self.backend.take_eyedropper_result() {
+            self.host.finish_eyedropper_capture(request, result);
+        }
         let (w, h) = self.backend.logical_size();
+        #[cfg(target_arch = "wasm32")]
+        {
+            self.backend
+                .set_active_eyedropper_request(self.host.editor_state().eyedropper_request());
+            self.host
+                .prepare_eyedropper_capture(&mut self.backend, w, h);
+        }
         self.backend.begin_frame();
         self.host.paint_dyn(&mut self.backend, w, h);
         self.backend.end_frame();

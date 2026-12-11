@@ -194,6 +194,17 @@ impl WidgetHost {
             };
             picker.paint(&mut cx, picker_rect);
         }
+        {
+            let mut cx = PaintCx {
+                backend: &mut *backend,
+            };
+            op_editor_ui::widgets::eyedropper_menu::paint(
+                &self.editor_state,
+                &mut cx,
+                viewport_width,
+                viewport_height,
+            );
+        }
 
         // Layer context menu — right-click overlay above everything
         // painted so far (native §11).

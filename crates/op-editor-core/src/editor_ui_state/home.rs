@@ -257,7 +257,9 @@ impl AppPages {
             }
             Self::Multiple => {
                 let count = explicit_app_page_count(text).unwrap_or(3);
-                format!("交付 {count} 页完整界面：用户指定页面名称时遵从需求，页面之间用 onTap 串起导航。")
+                format!(
+                    "交付 {count} 页完整界面：用户指定页面名称时遵从需求，页面之间用 onTap 串起导航。"
+                )
             }
         }
     }

@@ -377,7 +377,7 @@ pub(crate) fn parse_prompt_catalogue(
                 return Err(PromptCatalogError::new(
                     line_number,
                     format!("unknown field `{field}`"),
-                ))
+                ));
             }
         }
     }

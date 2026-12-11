@@ -11,6 +11,9 @@ use winit::keyboard::Key;
 
 impl DesktopApp {
     pub(super) fn on_ime_preedit(&mut self, text: &str, cursor: Option<(usize, usize)>) {
+        if self.host.eyedropper_active() {
+            return;
+        }
         let changed = self.host.apply_ime_preedit(text, cursor);
         self.sync_native_ime();
         if changed {
@@ -19,6 +22,9 @@ impl DesktopApp {
     }
 
     pub(super) fn on_ime_commit(&mut self, text: &str) {
+        if self.host.eyedropper_active() {
+            return;
+        }
         let transaction = self.collab_runtime.begin_local_edit(&mut self.host);
         let changed = self.host.apply_ime_commit(text);
         if transaction {
@@ -48,6 +54,15 @@ impl DesktopApp {
         // multi-select.
         self.host.set_modifier_shift(self.shift_modifier);
         self.host.set_modifier_alt(self.alt_modifier);
+        let deep_select = if cfg!(target_vendor = "apple") {
+            state.super_key()
+        } else {
+            state.control_key()
+        };
+        if self.host.set_modifier_deep_select(deep_select) {
+            self.pending_cursor_move = Some((self.cursor_x, self.cursor_y));
+            self.request_redraw(true);
+        }
     }
 
     pub(super) fn on_space_released(&mut self) {
@@ -57,6 +72,14 @@ impl DesktopApp {
     }
 
     pub(super) fn on_key_pressed(&mut self, logical_key: &Key, text: Option<&str>) {
+        if self.host.eyedropper_active() {
+            if matches!(logical_key, Key::Named(winit::keyboard::NamedKey::Escape))
+                && self.host.apply_escape()
+            {
+                self.request_redraw(true);
+            }
+            return;
+        }
         let collaboration_history_chord = self.zoom_modifier
             && matches!(
                 logical_key,

@@ -25,6 +25,7 @@ impl WidgetHostNative {
         let last_chat_session_index = editor_state.chat.active_index();
         Self {
             editor_state,
+            eyedropper: Default::default(),
             layout_scene,
             layout_transition: None,
             scene_cache: op_pen_loader::SceneBuildCache::new(),
@@ -78,6 +79,7 @@ impl WidgetHostNative {
             last_gesture_was_zoom: false,
             shift_held: false,
             alt_held: false,
+            deep_select_held: false,
             toast_rect: None,
             last_viewport_w: 0.0,
             last_viewport_h: 0.0,

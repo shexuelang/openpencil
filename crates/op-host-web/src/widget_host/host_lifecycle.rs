@@ -20,6 +20,7 @@ impl WidgetHost {
         let last_chat_session_index = editor_state.chat.active_index();
         Self {
             editor_state,
+            eyedropper: Default::default(),
             layout_scene,
             layout_transition: None,
             scene_cache: op_pen_loader::SceneBuildCache::new(),
@@ -56,6 +57,7 @@ impl WidgetHost {
             collab_id_allocator: None,
             shift_held: false,
             alt_held: false,
+            deep_select_held: false,
             now_ms: 0,
             wall_now_secs: 0,
             toast_rect: None,
@@ -160,6 +162,11 @@ impl WidgetHost {
 
     pub fn set_modifier_alt(&mut self, held: bool) {
         self.alt_held = held;
+    }
+
+    /// Re-run hover at the current pointer after a keyboard modifier change.
+    pub fn refresh_modifier_hover(&mut self) -> bool {
+        self.apply_cursor_move(self.last_cursor_x, self.last_cursor_y)
     }
 
     pub fn set_space_pan(&mut self, held: bool) {

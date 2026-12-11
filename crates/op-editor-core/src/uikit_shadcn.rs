@@ -54,7 +54,7 @@ fn build_shadcn_kit() -> ParsedKit {
             return ParsedKit {
                 kit: empty_kit(components),
                 skipped: vec!["<embedded kit JSON failed to parse>".to_string()],
-            }
+            };
         }
     };
     let meta = root.get("meta").and_then(Value::as_object);

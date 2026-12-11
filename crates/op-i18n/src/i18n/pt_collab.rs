@@ -661,6 +661,15 @@ pub fn lookup(key: &str) -> Option<&'static str> {
         "motion.keyframe.addProperty" => "+ Adicionar propriedade",
         "settings.system.agentSwarm" => "Enxame de cursores",
         "settings.system.agentSwarmDesc" => "Cursores de agentes e placeholders de esqueleto enquanto o design é gerado.",
+        "eyedropper.canvas" => "Capturar cor da tela de desenho",
+        "eyedropper.screen" => "Capturar cor da tela",
+        "eyedropper.unavailable" => "Captura de cor da tela indisponível",
+        "eyedropper.unsupportedTarget" => "Este destino de cor não é editável",
+        "eyedropper.readbackFailed" => "Falha ao ler a tela de desenho renderizada",
+        "eyedropper.imageTooLarge" => "Tela de desenho grande demais para capturar",
+        "eyedropper.staleTarget" => "Destino alterado; reinicie a captura",
+        "eyedropper.hint" => "Clique para capturar · Esc para cancelar",
+        "eyedropper.variableHint" => "Editar a variável afeta todas as referências",
         _ => return None,
     })
 }

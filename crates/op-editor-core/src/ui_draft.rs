@@ -411,6 +411,8 @@ pub struct UiDraftState {
     pub path_anchor_menu: Option<PathAnchorMenuState>,
     /// Active HSV colour picker overlay; `None` when closed.
     pub color_picker: Option<ColorPickerState>,
+    /// Transient sampling session; never persisted in the document.
+    pub eyedropper: crate::eyedropper::EyedropperState,
     /// Pre-edit snapshot captured when the colour picker opens;
     /// pushed onto undo on close only when the colour changed.
     pub pending_color_history: Option<crate::history::EditorSnapshot>,

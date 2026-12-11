@@ -82,9 +82,6 @@ impl OverlayPickerHostSurface for WidgetHostNative {
     ) -> bool {
         self.collab_allows_document_mutation_from(mutation, source)
     }
-    fn picker_collab_allows_color_picker(&mut self) -> bool {
-        self.collab_allows_color_picker_mutation()
-    }
     fn picker_start_design_md_drag(&mut self, grab_dx: f32, grab_dy: f32) {
         self.design_md_drag = Some(DesignMdDragState { grab_dx, grab_dy });
     }

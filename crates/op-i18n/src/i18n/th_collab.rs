@@ -663,6 +663,15 @@ pub fn lookup(key: &str) -> Option<&'static str> {
         "motion.keyframe.addProperty" => "+ เพิ่มคุณสมบัติ",
         "settings.system.agentSwarm" => "ฝูงเคอร์เซอร์",
         "settings.system.agentSwarmDesc" => "แสดงเคอร์เซอร์เอเจนต์และโครงร่างระหว่างสร้างดีไซน์",
+        "eyedropper.canvas" => "ดูดสีจากผืนผ้าใบ",
+        "eyedropper.screen" => "ดูดสีจากหน้าจอ",
+        "eyedropper.unavailable" => "ดูดสีจากหน้าจอไม่ได้",
+        "eyedropper.unsupportedTarget" => "แก้ไขสีของเป้าหมายนี้ไม่ได้",
+        "eyedropper.readbackFailed" => "อ่านผืนผ้าใบที่เรนเดอร์แล้วไม่ได้",
+        "eyedropper.imageTooLarge" => "ผืนผ้าใบใหญ่เกินกว่าจะดูดสี",
+        "eyedropper.staleTarget" => "เป้าหมายเปลี่ยนแล้ว เริ่มดูดสีใหม่",
+        "eyedropper.hint" => "คลิกเพื่อดูดสี · Esc เพื่อยกเลิก",
+        "eyedropper.variableHint" => "แก้ไขตัวแปรมีผลต่อทุกการอ้างอิง",
         _ => return None,
     })
 }

@@ -661,6 +661,15 @@ pub fn lookup(key: &str) -> Option<&'static str> {
         "motion.keyframe.addProperty" => "+ 添加属性",
         "settings.system.agentSwarm" => "光标蜂群",
         "settings.system.agentSwarmDesc" => "生成设计时显示一群智能体光标和骨架占位。",
+        "eyedropper.canvas" => "画布取色",
+        "eyedropper.screen" => "屏幕取色",
+        "eyedropper.unavailable" => "屏幕取色不可用",
+        "eyedropper.unsupportedTarget" => "无法编辑此颜色目标",
+        "eyedropper.readbackFailed" => "无法读取渲染后的画布",
+        "eyedropper.imageTooLarge" => "画布过大，无法取色",
+        "eyedropper.staleTarget" => "目标已变更，请重新取色",
+        "eyedropper.hint" => "点击取色 · Esc 取消",
+        "eyedropper.variableHint" => "修改变量会影响所有引用",
         _ => return None,
     })
 }

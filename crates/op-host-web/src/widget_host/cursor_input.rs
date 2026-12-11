@@ -8,19 +8,33 @@
 use op_editor_ui::widgets::cursor_hover_flow as hover_flow;
 use op_editor_ui::widgets::host_dispatch_bridge::ImagePanelHostExt;
 use op_editor_ui::widgets::host_dispatch_bridge::PenHostExt;
-use op_editor_ui::widgets::host_surface_bridge::EditorHostSurfaceExt;
 use op_editor_ui::widgets::host_surface_bridge::ImageCropHostExt;
+use op_editor_ui::widgets::host_surface_bridge::{EditorHostSurface, EditorHostSurfaceExt};
 use op_editor_ui::widgets::{PropertyPanel, TOP_BAR_HEIGHT};
 use op_editor_ui::{Point2D, Rect};
 
 use super::WidgetHost;
 
 impl WidgetHost {
+    /// Update the modifier and report whether depth-dependent hover changed.
+    pub fn set_modifier_deep_select(&mut self, held: bool) -> bool {
+        self.host_set_deep_select_held(held)
+    }
+
     /// Cursor-move handler — drives canvas pan-drag, marquee /
     /// layer / chat / overlay drags, and the chrome hover washes.
     pub fn apply_cursor_move(&mut self, x: f32, y: f32) -> bool {
         self.last_cursor_x = x;
         self.last_cursor_y = y;
+        if self.editor_state.eyedropper_active() {
+            return self.eyedropper_pointer_move(
+                x,
+                y,
+                self.last_viewport_w,
+                self.last_viewport_h,
+                self.eyedropper.dpi(),
+            );
+        }
         // Session-switch owner rotation before the cursor_probe resolve stores
         // the canonical build (mirrors native).
         self.rotate_chat_owner_if_session_changed();

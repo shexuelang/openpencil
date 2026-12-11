@@ -673,6 +673,15 @@ pub fn lookup(key: &str) -> Option<&'static str> {
         "motion.keyframe.addProperty" => "+ Thêm thuộc tính",
         "settings.system.agentSwarm" => "Bầy con trỏ",
         "settings.system.agentSwarmDesc" => "Con trỏ tác tử và khung giữ chỗ trong lúc tạo thiết kế.",
+        "eyedropper.canvas" => "Lấy màu từ canvas",
+        "eyedropper.screen" => "Lấy màu từ màn hình",
+        "eyedropper.unavailable" => "Không thể lấy màu từ màn hình",
+        "eyedropper.unsupportedTarget" => "Không thể sửa đối tượng màu này",
+        "eyedropper.readbackFailed" => "Không đọc được canvas đã kết xuất",
+        "eyedropper.imageTooLarge" => "Canvas quá lớn để lấy màu",
+        "eyedropper.staleTarget" => "Đối tượng đã đổi; hãy lấy màu lại",
+        "eyedropper.hint" => "Nhấp để lấy màu · Esc để hủy",
+        "eyedropper.variableHint" => "Sửa biến ảnh hưởng mọi tham chiếu",
         _ => return None,
     })
 }

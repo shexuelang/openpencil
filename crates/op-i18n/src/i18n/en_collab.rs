@@ -701,6 +701,15 @@ pub fn lookup(key: &str) -> Option<&'static str> {
         "motion.keyframe.addProperty" => "+ Add property",
         "settings.system.agentSwarm" => "Cursor swarm",
         "settings.system.agentSwarmDesc" => "Agent cursors and skeleton placeholders while a design generates.",
+        "eyedropper.canvas" => "Canvas sampling",
+        "eyedropper.screen" => "Screen sampling",
+        "eyedropper.unavailable" => "Screen sampling unavailable",
+        "eyedropper.unsupportedTarget" => "This colour target cannot be edited",
+        "eyedropper.readbackFailed" => "Could not read the rendered canvas",
+        "eyedropper.imageTooLarge" => "Canvas too large to sample",
+        "eyedropper.staleTarget" => "Target changed; start sampling again",
+        "eyedropper.hint" => "Click to sample · Esc to cancel",
+        "eyedropper.variableHint" => "Editing a variable affects all references",
         _ => return None,
     })
 }

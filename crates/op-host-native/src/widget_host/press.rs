@@ -14,7 +14,7 @@ use super::press_ctx::PressCtx;
 use super::WidgetHostNative;
 use op_editor_ui::widgets::host_dispatch_bridge::ImagePanelHostExt;
 use op_editor_ui::widgets::host_dispatch_bridge::PenHostExt;
-use op_editor_ui::widgets::host_surface_bridge::EditorHostSurfaceExt;
+use op_editor_ui::widgets::host_surface_bridge::{EditorHostSurface, EditorHostSurfaceExt};
 use op_editor_ui::widgets::press_flow::{
     self, LayerContextMenuPress, LayerContextStep, PropertyOverlayPress,
 };
@@ -96,6 +96,9 @@ impl WidgetHostNative {
     /// Right-click handler — opens the LayerPanel context menu on
     /// a layer row OR page row.
     pub fn apply_right_press(&mut self, x: f32, y: f32, viewport_w: f32, viewport_h: f32) -> bool {
+        if self.editor_state.eyedropper_active() {
+            return self.eyedropper_cancel_press();
+        }
         let cancelled = self.cancel_native_touch_gestures();
         if self.editor_state.editor_ui.agent_settings_open {
             return true;
@@ -207,6 +210,18 @@ impl WidgetHostNative {
     ) -> bool {
         self.last_viewport_w = viewport_width;
         self.last_viewport_h = viewport_height;
+        if self.editor_state.eyedropper_active() {
+            let allowed = self.host_collab_allows_color_picker_mutation();
+            let dpi = self.eyedropper.dpi();
+            return self.eyedropper_pointer_press(
+                x,
+                y,
+                viewport_width,
+                viewport_height,
+                dpi,
+                allowed,
+            );
+        }
         if let Some(consumed) = self.try_press_kit_primary(x, y, viewport_width, viewport_height) {
             return consumed;
         }

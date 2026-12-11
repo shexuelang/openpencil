@@ -35,7 +35,9 @@ pub trait OverlayPickerHostSurface: EditorHostSurface {
         mutation: CollabDocumentMutation,
         source: CollabEditSource,
     ) -> bool;
-    fn picker_collab_allows_color_picker(&mut self) -> bool;
+    fn picker_collab_allows_color_picker(&mut self) -> bool {
+        self.host_collab_allows_color_picker_mutation()
+    }
 
     fn picker_start_design_md_drag(&mut self, grab_dx: f32, grab_dy: f32);
     fn picker_start_component_browser_drag(&mut self, grab_dx: f32, grab_dy: f32);
@@ -224,7 +226,13 @@ pub trait OverlayPickerHostExt: OverlayPickerHostSurface {
                 }
                 true
             }
-            Some(ColorPickerHit::Eyedropper) | Some(ColorPickerHit::Inside) => {
+            Some(ColorPickerHit::Eyedropper) => {
+                // The shared mutation guard above covers both node targets and variables.
+                let _ = self.host_editor_state_mut().begin_canvas_eyedropper();
+                self.host_mark_dirty();
+                true
+            }
+            Some(ColorPickerHit::Inside) => {
                 if text_focus {
                     let es = self.host_editor_state_mut();
                     es.color_picker_blur_hex();
